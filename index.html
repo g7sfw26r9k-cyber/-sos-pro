@@ -244,7 +244,7 @@
       const {data:interventions,error:iErr}=await client.from('interventions')
         .select('*').in('request_id',ids);
       if(iErr)throw iErr;
-
+      message('Devis récupérés : '+(quotes?.length||0)+' | Statut : '+(quotes?.[0]?.status||'aucun'),'success');
       box.innerHTML=requests.map(r=>{
         const qs=(quotes||[]).filter(q=>q.request_id===r.id);
         const iv=(interventions||[]).find(i=>i.request_id===r.id);
