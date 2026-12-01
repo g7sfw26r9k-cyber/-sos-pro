@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1264d8">
+<title>SOS PRO - Dépannage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#14243a;font-family:Arial,sans-serif}
+header{background:#1264d8;color:white;padding:25px 20px;border-radius:0 0 25px 25px}
+header h1{font-size:29px;margin:0}
+header p{margin-bottom:0}
+main{max-width:650px;margin:auto;padding:18px}
+h2{font-size:19px}
+.card{background:white;border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 3px 15px #14243a0d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.service{padding:16px 8px;border:1px solid #dce5f0;border-radius:13px;background:white;color:#14243a}
+.service.active{border:2px solid #1264d8;background:#edf4ff}
+input,textarea,select{width:100%;padding:13px;border:1px solid #dce5f0;border-radius:10px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+textarea{min-height:75px}
+.primary{width:100%;padding:14px;background:#1264d8;color:white;border:0;border-radius:12px;font-weight:bold}
+.secondary{padding:12px;background:#edf4ff;color:#1264d8;border:0;border-radius:10px}
+.small{color:#65758a;font-size:12px}
+.job{padding:12px 0;border-bottom:1px solid #eee}
+nav{display:flex;gap:8px;margin:15px 0}
+nav button{flex:1;padding:12px;border:0;border-radius:10px;background:#e8f0fc;color:#1264d8;font-weight:bold}
+nav button.active{background:#1264d8;color:white}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⌂ SOS PRO</h1>
+<p>Votre dépannage, simplement.</p>
+<p>🔵 Service d'urgence 24 h/24 · 7 j/7</p>
+</header>
+
+<main>
+<nav>
+<button class="active" onclick="showPage('client',this)">Client</button>
+<button onclick="showPage('artisan',this)">Artisan</button>
+</nav>
+
+<section id="client">
+<div class="card">
+<h2>📍 Votre localisation</h2>
+<p class="small">Recherchez des professionnels près de chez vous.</p>
+<button class="secondary" onclick="locate()">Me géolocaliser</button>
+<p id="location" class="small">Position non renseignée.</p>
+</div>
+
+<h2>Quel professionnel recherchez-vous ?</h2>
+<div class="grid" id="services"></div>
+
+<div class="card">
+<h2>Votre demande d'intervention</h2>
+<form id="requestForm">
+<label>Décrivez votre problème</label>
+<input id="problem" required placeholder="Ex. : fuite d'eau">
+
+<label>Adresse d'intervention</label>
+<input id="address" required placeholder="Votre adresse">
+
+<label>Quand souhaitez-vous intervenir ?</label>
+<select id="urgency">
+<option>Urgence immédiate</option>
+<option>Aujourd'hui</option>
+<option>Sur rendez-vous</option>
+</select>
+
+<label>Informations complémentaires</label>
+<textarea id="details" placeholder="Précisez votre problème..."></textarea>
+
+<button class="primary">Envoyer ma demande</button>
+</form>
+<p class="small">Version de démonstration : cette demande reste enregistrée sur cet appareil.</p>
+</div>
+
+<div class="card">
+<h2>Mes demandes</h2>
+<div id="myRequests" class="small">Aucune demande.</div>
+</div>
+</section>
+
+<section id="artisan" class="hidden">
+<div class="card">
+<h2>🧰 Espace professionnel</h2>
+<p class="small">Configurez votre profil de démonstration.</p>
+
+<label>Nom de l'entreprise</label>
+<input id="company" placeholder="Nom de votre entreprise">
+
+<label>Votre spécialité</label>
+<select id="trade">
+<option>Plomberie</option>
+<option>Électricité</option>
+<option>Serrurerie</option>
+<option>Chauffage</option>
+<option>Climatisation</option>
+<option>Menuiserie</option>
+<option>Peinture</option>
+<option>Multiservices</option>
+</select>
+
+<button class="primary" onclick="saveProfile()">Enregistrer mon profil</button>
+</div>
+
+<div class="card">
+<h2>Demandes disponibles</h2>
+<div id="availableJobs" class="small">Aucune demande.</div>
+</div>
+
+<div class="card">
+<h2>Mes interventions</h2>
+<div id="myJobs" class="small">Aucune intervention.</div>
+</div>
+</section>
+</main>
+
+<script>
+const categories=[
+"🔧 Plomberie","⚡ Électricité","🔑 Serrurerie",
+"🔥 Chauffage","❄️ Climatisation","🪚 Menuiserie",
+"🎨 Peinture","🧰 Multiservices"
+];
+
+let selected="🔧 Plomberie";
+let jobs=JSON.parse(localStorage.getItem("sospro_jobs")||"[]");
+let profile=JSON.parse(localStorage.getItem("sospro_profile")||"{}");
+
+function drawServices(){
+ document.getElementById("services").innerHTML=categories.map(c=>
+ `<button class="service ${c===selected?'active':''}" onclick="choose('${c}')">${c}</button>`
+ ).join("");
+}
+function choose(c){selected=c;drawServices()}
+
+function showPage(page,button){
+ document.getElementById("client").classList.toggle("hidden",page!=="client");
+ document.getElementById("artisan").classList.toggle("hidden",page!=="artisan");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ render();
+}
+
+function locate(){
+ if(!navigator.geolocation){alert("Géolocalisation indisponible.");return}
+ navigator.geolocation.getCurrentPosition(
+ p=>document.getElementById("location").textContent=
+ "Position obtenue : "+p.coords.latitude.toFixed(4)+", "+p.coords.longitude.toFixed(4),
+ ()=>alert("Autorisez la géolocalisation dans Safari.")
+ );
+}
+
+document.getElementById("requestForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ jobs.push({
+ id:Date.now(),
+ category:selected,
+ problem:document.getElementById("problem").value,
+ address:document.getElementById("address").value,
+ urgency:document.getElementById("urgency").value,
+ details:document.getElementById("details").value,
+ status:"En attente",
+ artisan:"",
+ quote:""
+ });
+ saveJobs();
+ e.target.reset();
+ selected="🔧 Plomberie";
+ drawServices();
+ alert("Demande enregistrée !");
+});
+
+function saveJobs(){
+ localStorage.setItem("sospro_jobs",JSON.stringify(jobs));
+ render();
+}
+
+function saveProfile(){
+ profile={
+ company:document.getElementById("company").value.trim(),
+ trade:document.getElementById("trade").value
+ };
+ if(!profile.company){alert("Saisissez le nom de votre entreprise.");return}
+ localStorage.setItem("sospro_profile",JSON.stringify(profile));
+ render();
+ alert("Profil enregistré !");
+}
+
+function acceptJob(id){
+ const job=jobs.find(j=>j.id===id);
+ if(!profile.company){alert("Enregistrez d'abord votre profil.");return}
+ if(job){
+ job.artisan=profile.company;
+ job.status="Artisan affecté";
+ saveJobs();
+ }
+}
+
+function sendQuote(id){
+ const amount=prompt("Montant du devis en euros ?");
+ if(!amount||isNaN(Number(amount))||Number(amount)<=0)return;
+ const job=jobs.find(j=>j.id===id);
+ job.quote=Number(amount);
+ job.status="Devis proposé";
+ saveJobs();
+}
+
+function updateStatus(id){
+ const job=jobs.find(j=>j.id===id);
+ const steps=["Artisan affecté","Devis proposé","Devis accepté","Artisan en route","Sur place","En intervention","Terminée"];
+ const i=steps.indexOf(job.status);
+ if(i>=0&&i<steps.length-1)job.status=steps[i+1];
+ saveJobs();
+}
+
+function render(){
+ document.getElementById("myRequests").innerHTML=
+ jobs.length?jobs.slice().reverse().map(j=>
+ `<div class="job"><b>${j.category} — ${j.problem}</b><br>
+ ${j.address}<br><b>${j.status}</b>
+ ${j.quote?'<br>Devis : '+j.quote+' €':''}
+ ${j.status==="Devis proposé"?`<br><button class="secondary" onclick="acceptQuote(${j.id})">Accepter le devis</button>`:""}
+ </div>`).join(""):"Aucune demande.";
+
+ const available=jobs.filter(j=>j.category===profile.trade&&!j.artisan&&j.status==="En attente");
+ document.getElementById("availableJobs").innerHTML=
+ available.length?available.map(j=>
+ `<div class="job"><b>${j.problem}</b><br>${j.address}<br>${j.urgency}<br>
+ <button class="primary" onclick="acceptJob(${j.id})">Accepter la demande</button></div>`
+ ).join(""):"Aucune demande disponible.";
+
+ const mine=jobs.filter(j=>j.artisan===profile.company);
+ document.getElementById("myJobs").innerHTML=
+ mine.length?mine.map(j=>
+ `<div class="job"><b>${j.problem}</b><br>${j.status}
+ <button class="secondary" onclick="sendQuote(${j.id})">Proposer un devis</button>
+ <button class="secondary" onclick="updateStatus(${j.id})">Étape suivante</button>
+ </div>`).join(""):"Aucune intervention.";
+}
+
+function acceptQuote(id){
+ const j=jobs.find(x=>x.id===id);
+ if(j){j.status="Devis accepté";saveJobs()}
+}
+
+if(profile.company){
+ document.getElementById("company").value=profile.company;
+ document.getElementById("trade").value=profile.trade;
+}
+drawServices();
+render();
+</script>
+</body>
+</html>
