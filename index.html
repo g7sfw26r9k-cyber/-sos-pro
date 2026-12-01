@@ -386,6 +386,8 @@
       return;
     }
     try{
+      const {data:{session}} = await client.auth.getSession();
+message('Session : ' + (session ? session.user.id : 'Aucune session'));
       const {error}=await client.from('quotes').insert({
         request_id:id,artisan_id:currentUser.id,amount,details,status:'pending'
       });
