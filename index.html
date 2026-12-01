@@ -257,6 +257,12 @@
             <b>Devis : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
             <p class="small">${esc(q.details||'')}</p>
             <span class="status">${esc(q.status||'proposé')}</span>
+            ${q.status==='pending'?`
+<div class="actions">
+  <button class="primary" onclick="window.sosQuote(${q.id},'accepted')">Accepter le devis</button>
+  <button class="danger" onclick="window.sosQuote(${q.id},'refused')">Refuser</button>
+</div>
+`:''}
             ${q.status==='pending'?`<div class="actions">
               <button class="primary" onclick="window.sosQuote(${q.id},'accepted')">Accepter le devis</button>
               <button class="danger" onclick="window.sosQuote(${q.id},'refused')">Refuser</button>
