@@ -4,154 +4,459 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1268e8">
-  <meta name="description" content="SOS PRO — trouvez un professionnel pour vos dépannages et travaux.">
+  <meta name="description" content="SOS PRO — dépannage et travaux à domicile.">
   <title>SOS PRO</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    :root{--blue:#1268e8;--blue2:#0754c7;--ink:#17243a;--muted:#66758b;--line:#e4eaf2;--bg:#f4f7fb;--white:#fff;--green:#14804a;--red:#c43c43}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700}.primary{background:var(--blue);color:#fff}.secondary{background:#eaf2ff;color:var(--blue)}.danger{background:#fff0f0;color:var(--red)}.muted{color:var(--muted)}.hidden{display:none!important}
-    header{background:linear-gradient(130deg,var(--blue),#0648ad);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}header .top{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}header h1{font-size:25px;margin:0;letter-spacing:.3px}header p{margin:7px 0 0;color:#e3efff;font-size:14px}.wrap{max-width:900px;margin:18px auto;padding:0 14px 40px}.panel,.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #1a3b6510}.panel h2,.card h3{margin:0 0 12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{flex:1;min-width:120px}.tabs button.active{background:var(--blue);color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;border:1px solid #d8e0eb;border-radius:11px;padding:12px;background:white;color:var(--ink)}textarea{min-height:100px;resize:vertical}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.status{display:inline-block;background:#edf3fb;color:#31506f;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700}.status.ok{background:#e7f7ee;color:var(--green)}.status.wait{background:#fff4df;color:#8a5a00}.small{font-size:13px}.notice{padding:12px;border-radius:12px;background:#eef5ff;color:#174b91;font-size:13px;margin:12px 0}.error{background:#fff0f0;color:#a52e36}.success{background:#e9f8ef;color:#17663d}.item-title{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.brand{font-weight:900;letter-spacing:.5px}.brand span{color:#9fc6ff}.footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}.auth-switch{display:flex;gap:8px;margin-bottom:12px}.auth-switch button{flex:1}.pill{display:inline-flex;align-items:center;gap:5px;background:#eef4fc;border-radius:30px;padding:7px 10px;font-size:12px;font-weight:700}
-    @media(min-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    :root {
+      --blue:#1268e8;
+      --ink:#17243a;
+      --muted:#66758b;
+      --line:#e4eaf2;
+      --bg:#f4f7fb;
+      --green:#14804a;
+      --red:#c43c43;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family:Arial,sans-serif;
+    }
+
+    button,input,select,textarea { font:inherit; }
+
+    button {
+      cursor:pointer;
+      border:0;
+      border-radius:12px;
+      padding:12px 16px;
+      font-weight:700;
+    }
+
+    .primary { background:var(--blue);color:white; }
+    .secondary { background:#eaf2ff;color:var(--blue); }
+    .danger { background:#fff0f0;color:var(--red); }
+    .muted { color:var(--muted); }
+    .hidden { display:none!important; }
+
+    header {
+      background:linear-gradient(130deg,#1268e8,#0648ad);
+      color:white;
+      padding:22px 18px 26px;
+      border-radius:0 0 24px 24px;
+    }
+
+    header .top {
+      max-width:900px;
+      margin:auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+
+    header h1 { font-size:25px;margin:0; }
+    header p { margin:7px 0 0;color:#e3efff;font-size:14px; }
+
+    .wrap {
+      max-width:900px;
+      margin:18px auto;
+      padding:0 14px 40px;
+    }
+
+    .panel,.card {
+      background:white;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      margin:14px 0;
+      box-shadow:0 5px 18px #1a3b6510;
+    }
+
+    .tabs,.actions,.auth-switch,.row {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .tabs { margin:14px 0; }
+    .tabs button,.auth-switch button { flex:1;min-width:120px; }
+
+    .field { margin:12px 0; }
+    .field label {
+      display:block;
+      font-weight:700;
+      font-size:13px;
+      margin-bottom:6px;
+    }
+
+    .field input,.field select,.field textarea {
+      width:100%;
+      border:1px solid #d8e0eb;
+      border-radius:11px;
+      padding:12px;
+      background:white;
+      color:var(--ink);
+    }
+
+    textarea { min-height:100px;resize:vertical; }
+
+    .status {
+      display:inline-block;
+      background:#edf3fb;
+      color:#31506f;
+      padding:5px 9px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .status.ok { background:#e7f7ee;color:var(--green); }
+    .status.wait { background:#fff4df;color:#8a5a00; }
+
+    .small { font-size:13px; }
+
+    .notice {
+      padding:12px;
+      border-radius:12px;
+      background:#eef5ff;
+      color:#174b91;
+      font-size:13px;
+      margin:12px 0;
+    }
+
+    .error { background:#fff0f0;color:#a52e36; }
+    .success { background:#e9f8ef;color:#17663d; }
+
+    .item-title {
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+
+    .actions { margin-top:12px; }
+    .actions button { flex:1; }
+
+    .brand { font-weight:900;letter-spacing:.5px; }
+    .brand span { color:#9fc6ff; }
+
+    .footer {
+      text-align:center;
+      color:#8390a3;
+      font-size:12px;
+      padding:20px;
+    }
+
+    .pill {
+      display:inline-flex;
+      background:#eef4fc;
+      border-radius:30px;
+      padding:7px 10px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    @media(min-width:650px) {
+      .grid { display:grid;grid-template-columns:repeat(2,1fr);gap:12px; }
+    }
   </style>
 </head>
 <body>
-<header><div class="top"><div><h1 class="brand">SOS <span>PRO</span></h1><p>Votre dépannage, simplement. 24h/24 · 7j/7</p></div><div id="headerUser" class="small"></div></div></header>
+
+<header>
+  <div class="top">
+    <div>
+      <h1 class="brand">SOS <span>PRO</span></h1>
+      <p>Votre dépannage, simplement. 24h/24 · 7j/7</p>
+    </div>
+    <div id="headerUser" class="small"></div>
+  </div>
+</header>
+
 <main class="wrap">
-  <div id="globalMessage" class="notice hidden" role="status"></div>
-  <section id="authView" class="panel">
-    <h2 id="authTitle">Bienvenue sur SOS PRO</h2>
-    <p class="muted small">Connectez-vous ou créez votre compte pour accéder à votre espace.</p>
-    <div class="auth-switch"><button id="loginTab" class="primary" type="button">Connexion</button><button id="signupTab" class="secondary" type="button">Créer un compte</button></div>
+  <div id="globalMessage" class="notice hidden"></div>
+
+  <section id="authSection" class="panel">
+    <h2 id="authTitle">Connexion</h2>
+    <div class="auth-switch">
+      <button class="primary" id="loginTab" onclick="setAuthMode('login')">Connexion</button>
+      <button class="secondary" id="registerTab" onclick="setAuthMode('register')">Créer un compte</button>
+    </div>
+
     <form id="authForm">
-      <div id="nameField" class="field hidden"><label for="fullName">Nom et prénom</label><input id="fullName" autocomplete="name" placeholder="Votre nom" /></div>
-      <div id="roleField" class="field hidden"><label for="role">Je suis</label><select id="role"><option value="client">Un client</option><option value="artisan">Un artisan</option></select></div>
-      <div id="companyField" class="field hidden"><label for="company">Nom de l'entreprise (facultatif)</label><input id="company" placeholder="Mon entreprise" /></div>
-      <div id="tradeField" class="field hidden"><label for="trade">Votre métier</label><select id="trade"><option value="Plomberie">Plomberie</option><option value="Électricité">Électricité</option><option value="Serrurerie">Serrurerie</option><option value="Chauffage">Chauffage</option><option value="Climatisation">Climatisation</option><option value="Menuiserie">Menuiserie</option><option value="Peinture">Peinture</option><option value="Multiservices">Multiservices</option></select></div>
-      <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" required autocomplete="email" placeholder="vous@exemple.fr"></div>
-      <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="6 caractères minimum"></div>
-      <button id="authSubmit" class="primary" type="submit" style="width:100%">Se connecter</button>
+      <div class="field">
+        <label for="authEmail">Adresse e-mail</label>
+        <input id="authEmail" type="email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="authPassword">Mot de passe</label>
+        <input id="authPassword" type="password" required minlength="6" autocomplete="current-password">
+      </div>
+      <div id="registerFields" class="hidden">
+        <div class="field">
+          <label for="fullName">Nom et prénom</label>
+          <input id="fullName" type="text">
+        </div>
+        <div class="field">
+          <label for="phone">Téléphone</label>
+          <input id="phone" type="tel">
+        </div>
+        <div class="field">
+          <label for="role">Type de compte</label>
+          <select id="role">
+            <option value="client">Client</option>
+            <option value="artisan">Artisan</option>
+          </select>
+        </div>
+        <div id="artisanFields" class="hidden">
+          <div class="field">
+            <label for="company">Nom de l'entreprise</label>
+            <input id="company" type="text">
+          </div>
+          <div class="field">
+            <label for="trade">Métier</label>
+            <select id="trade">
+              <option value="">Choisir un métier</option>
+              <option>Plomberie</option>
+              <option>Électricité</option>
+              <option>Serrurerie</option>
+              <option>Chauffage</option>
+              <option>Climatisation</option>
+              <option>Menuiserie</option>
+              <option>Peinture</option>
+              <option>Multiservices</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="primary" type="submit" id="authSubmit">Se connecter</button>
     </form>
-    <p class="muted small">Version de test : ne saisissez pas de données sensibles. Le paiement en ligne n'est pas encore activé.</p>
   </section>
 
-  <section id="appView" class="hidden">
-    <div class="row" style="justify-content:space-between"><div><span class="pill" id="rolePill">Mon espace</span><p class="muted small" id="welcomeText"></p></div><button id="logoutBtn" class="secondary" type="button">Déconnexion</button></div>
-    <div id="clientArea" class="hidden">
-      <div class="tabs"><button class="active" data-tab="newRequest" type="button">Nouvelle demande</button><button data-tab="myRequests" class="secondary" type="button">Mes demandes</button></div>
-      <section id="newRequest" class="panel tabPanel"><h2>Décrire mon besoin</h2><form id="requestForm">
-        <div class="field"><label for="category">Métier concerné</label><select id="category" required><option>Plomberie</option><option>Électricité</option><option>Serrurerie</option><option>Chauffage</option><option>Climatisation</option><option>Menuiserie</option><option>Peinture</option><option>Multiservices</option></select></div>
-        <div class="field"><label for="urgency">Quand avez-vous besoin d'aide ?</label><select id="urgency"><option value="urgent">Urgent — dès que possible</option><option value="today">Aujourd'hui</option><option value="scheduled">Sur rendez-vous</option></select></div>
-        <div class="field"><label for="address">Adresse de l'intervention</label><input id="address" required autocomplete="street-address" placeholder="Adresse, code postal, ville"></div>
-        <div class="field"><label for="description">Décrivez le problème</label><textarea id="description" required placeholder="Expliquez ce qui se passe..."></textarea></div>
-        <button class="primary" type="submit" style="width:100%">Envoyer ma demande</button>
-      </form></section>
-      <section id="myRequests" class="tabPanel hidden"><h2>Mes demandes</h2><div id="clientRequests"></div></section>
+  <section id="appSection" class="hidden">
+    <div class="panel">
+      <div class="item-title">
+        <div>
+          <h2 id="welcomeTitle">Bienvenue</h2>
+          <p class="muted small" id="profileInfo"></p>
+        </div>
+        <button class="danger" onclick="sosLogout()">Déconnexion</button>
+      </div>
     </div>
+
+    <div id="clientArea" class="hidden">
+      <div class="tabs">
+        <button class="primary" onclick="showClientTab('newRequest')">Nouvelle demande</button>
+        <button class="secondary" onclick="showClientTab('myRequests')">Mes demandes</button>
+      </div>
+
+      <section id="newRequest" class="panel">
+        <h2>Demander une intervention</h2>
+        <form id="requestForm">
+          <div class="field">
+            <label for="category">Type de dépannage</label>
+            <select id="category" required>
+              <option value="">Choisir un métier</option>
+              <option>Plomberie</option>
+              <option>Électricité</option>
+              <option>Serrurerie</option>
+              <option>Chauffage</option>
+              <option>Climatisation</option>
+              <option>Menuiserie</option>
+              <option>Peinture</option>
+              <option>Multiservices</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="description">Description du problème</label>
+            <textarea id="description" required placeholder="Expliquez votre besoin..."></textarea>
+          </div>
+          <div class="field">
+            <label for="address">Adresse de l'intervention</label>
+            <input id="address" required placeholder="Adresse complète">
+          </div>
+          <div class="field">
+            <label for="urgency">Urgence</label>
+            <select id="urgency">
+              <option value="normal">Intervention classique</option>
+              <option value="urgent">Urgente</option>
+              <option value="emergency">Urgence immédiate</option>
+            </select>
+          </div>
+          <button class="primary" type="submit">Envoyer ma demande</button>
+        </form>
+      </section>
+
+      <section id="myRequests" class="panel hidden">
+        <h2>Mes demandes et devis</h2>
+        <div id="clientRequests">
+          <p class="muted">Chargement…</p>
+        </div>
+      </section>
+    </div>
+
     <div id="artisanArea" class="hidden">
-      <div class="tabs"><button class="active" data-tab="availableRequests" type="button">Demandes disponibles</button><button class="secondary" data-tab="artisanJobs" type="button">Mes interventions</button></div>
-      <section id="availableRequests" class="tabPanel"><h2>Demandes à proximité</h2><p class="muted small">Les demandes disponibles sont affichées selon votre métier et leur statut. La géolocalisation et le calcul de distance seront ajoutés ensuite.</p><div id="availableList"></div></section>
-      <section id="artisanJobs" class="tabPanel hidden"><h2>Mes interventions</h2><div id="artisanList"></div></section>
+      <div class="tabs">
+        <button class="primary" onclick="showArtisanTab('availableJobs')">Demandes disponibles</button>
+        <button class="secondary" onclick="showArtisanTab('myJobs')">Mes interventions</button>
+      </div>
+
+      <section id="availableJobs" class="panel">
+        <h2>Demandes disponibles</h2>
+        <div id="availableRequests">
+          <p class="muted">Chargement…</p>
+        </div>
+      </section>
+
+      <section id="myJobs" class="panel hidden">
+        <h2>Mes interventions</h2>
+        <div id="artisanRequests">
+          <p class="muted">Chargement…</p>
+        </div>
+      </section>
     </div>
   </section>
-  <div class="footer">SOS PRO · Mise en service progressive · Paiement en ligne non activé</div>
 </main>
 
+<div class="footer">SOS PRO — Dépannage et travaux à domicile</div>
+
 <script>
-(() => {
   const SUPABASE_URL = 'https://dgwsvqenjzdfwfjybumm.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_gGpBBgOIwIfB9dw9KHisHw_r2DmjPa1';
+
   const $ = id => document.getElementById(id);
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
   let authMode = 'login';
   let currentUser = null;
   let profile = null;
   let refreshTimer = null;
 
-  function message(text, type='notice') {
-    const el=$('globalMessage');
-    el.textContent=text;
-    el.className='notice '+(type==='error'?'error':type==='success'?'success':'');
-    el.classList.remove('hidden');
+  function message(text,type='notice'){
+    const box=$('globalMessage');
+    box.textContent=text;
+    box.className='notice '+type;
+    box.classList.remove('hidden');
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  function clearMessage(){ $('globalMessage').classList.add('hidden'); }
-  function esc(value=''){
-    return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function esc(value){
+    return String(value??'').replace(/[&<>"']/g,char=>({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[char]));
   }
+
   function date(value){
-    return value ? new Date(value).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}) : 'Date non précisée';
+    if(!value)return '';
+    return new Date(value).toLocaleString('fr-FR');
   }
 
   function setAuthMode(mode){
     authMode=mode;
-    const signup=mode==='signup';
-    $('authTitle').textContent=signup?'Créer mon compte':'Bienvenue sur SOS PRO';
-    $('authSubmit').textContent=signup?'Créer mon compte':'Se connecter';
-    $('loginTab').className=signup?'secondary':'primary';
-    $('signupTab').className=signup?'primary':'secondary';
-    ['nameField','roleField'].forEach(id=>$(id).classList.toggle('hidden',!signup));
-    $('companyField').classList.toggle('hidden',!signup||$('role').value!=='artisan');
-    $('tradeField').classList.toggle('hidden',!signup||$('role').value!=='artisan');
-    $('password').autocomplete=signup?'new-password':'current-password';
+    $('authTitle').textContent=mode==='login'?'Connexion':'Créer un compte';
+    $('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';
+    $('loginTab').className=mode==='login'?'primary':'secondary';
+    $('registerTab').className=mode==='register'?'primary':'secondary';
+    $('registerFields').classList.toggle('hidden',mode!=='register');
+    $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
   }
 
-  $('loginTab').addEventListener('click',()=>setAuthMode('login'));
-  $('signupTab').addEventListener('click',()=>setAuthMode('signup'));
   $('role').addEventListener('change',()=>{
-    const artisan=$('role').value==='artisan';
-    $('companyField').classList.toggle('hidden',!artisan||authMode!=='signup');
-    $('tradeField').classList.toggle('hidden',!artisan||authMode!=='signup');
+    $('artisanFields').classList.toggle('hidden',$('role').value!=='artisan');
   });
 
-  $('authForm').addEventListener('submit',async e=>{
-    e.preventDefault();
-    const btn=$('authSubmit');
-    btn.disabled=true;
-    clearMessage();
+  $('authForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+
+    const email=$('authEmail').value.trim();
+    const password=$('authPassword').value;
+
     try{
-      const email=$('email').value.trim();
-      const password=$('password').value;
-      if(authMode==='signup'){
-        const role=$('role').value;
-        const metadata={
-          full_name:$('fullName').value.trim(),
-          role,
-          company:role==='artisan' ? $('company').value.trim() : null,
-          trade:role==='artisan' ? $('trade').value : null
-        };
-        const {data,error}=await client.auth.signUp({email,password,options:{data:metadata}});
-        if(error) throw error;
-        if(data.session){
-          await loadSession();
-          message('Votre compte a été créé.','success');
-        }else{
-          message('Compte créé. Vérifiez votre boîte e-mail si Supabase demande une confirmation, puis connectez-vous.','success');
-          setAuthMode('login');
-        }
-      }else{
+      if(authMode==='login'){
         const {error}=await client.auth.signInWithPassword({email,password});
-        if(error) throw error;
-        await loadSession();
+        if(error)throw error;
+        message('Connexion réussie.','success');
+      }else{
+        const role=$('role').value;
+        const fullName=$('fullName').value.trim();
+        const phone=$('phone').value.trim();
+        const company=$('company').value.trim();
+        const trade=$('trade').value;
+
+        if(!fullName){
+          message('Indiquez votre nom et prénom.','error');
+          return;
+        }
+
+        if(role==='artisan'&&!trade){
+          message('Choisissez votre métier.','error');
+          return;
+        }
+
+        const {data,error}=await client.auth.signUp({
+          email,
+          password,
+          options:{
+            data:{
+              full_name:fullName,
+              role,
+              phone,
+              company,
+              trade
+            }
+          }
+        });
+
+        if(error)throw error;
+
+        if(data.session){
+          message('Compte créé avec succès.','success');
+        }else{
+          message('Compte créé. Vérifiez votre boîte e-mail pour confirmer votre inscription.','success');
+        }
       }
+
+      await loadSession();
     }catch(err){
-      message(err.message||'Une erreur est survenue.','error');
-    }finally{
-      btn.disabled=false;
+      message(err.message,'error');
     }
   });
 
   async function loadSession(){
     const {data,error}=await client.auth.getSession();
-    if(error) throw error;
+    if(error)throw error;
+
     const user=data.session?.user;
-    if(!user){showLoggedOut();return;}
-    currentUser=user;
-    const {data:profileData,error:profileError}=await client
-      .from('profiles').select('*').eq('user_id',user.id).maybeSingle();
-    if(profileError) throw profileError;
-    if(!profileData){
-      throw new Error("Votre profil n'a pas encore été créé. Déconnectez-vous puis reconnectez-vous. Si le problème persiste, il faudra vérifier le déclencheur Supabase.");
+
+    if(!user){
+      showLoggedOut();
+      return;
     }
+
+    currentUser=user;
+
+    const {data:profileData,error:profileError}=await client
+      .from('profiles')
+      .select('*')
+      .eq('user_id',user.id)
+      .maybeSingle();
+
+    if(profileError)throw profileError;
+
+    if(!profileData){
+      throw new Error("Votre profil n'a pas encore été créé. Déconnectez-vous puis reconnectez-vous. Si le problème persiste, vérifiez le déclencheur Supabase.");
+    }
+
     profile=profileData;
     showLoggedIn();
   }
@@ -159,74 +464,98 @@
   function showLoggedOut(){
     currentUser=null;
     profile=null;
-    $('authView').classList.remove('hidden');
-    $('appView').classList.add('hidden');
+    $('authSection').classList.remove('hidden');
+    $('appSection').classList.add('hidden');
     $('headerUser').textContent='';
-    if(refreshTimer) clearInterval(refreshTimer);
+    if(refreshTimer)clearInterval(refreshTimer);
   }
 
   function showLoggedIn(){
-    $('authView').classList.add('hidden');
-    $('appView').classList.remove('hidden');
-    $('headerUser').textContent=profile.full_name||currentUser.email;
-    $('welcomeText').textContent=`Connecté en tant que ${profile.full_name||currentUser.email}`;
-    const artisan=profile.role==='artisan';
-    $('rolePill').textContent=artisan?'Espace artisan':'Espace client';
-    $('clientArea').classList.toggle('hidden',artisan);
-    $('artisanArea').classList.toggle('hidden',!artisan);
-    clearMessage();
-    if(artisan){loadAvailable();loadArtisanJobs();}
-    else{loadClientRequests();}
-    if(refreshTimer) clearInterval(refreshTimer);
-    refreshTimer=setInterval(()=>artisan?(loadAvailable(),loadArtisanJobs()):loadClientRequests(),20000);
+    $('authSection').classList.add('hidden');
+    $('appSection').classList.remove('hidden');
+
+    $('headerUser').textContent=profile.full_name||currentUser.email||'';
+    $('welcomeTitle').textContent='Bienvenue '+(profile.full_name||'');
+    $('profileInfo').textContent=profile.role==='artisan'
+      ?'Espace artisan · '+(profile.trade||'Métier non renseigné')
+      :'Espace client';
+
+    const isArtisan=profile.role==='artisan';
+
+    $('clientArea').classList.toggle('hidden',isArtisan);
+    $('artisanArea').classList.toggle('hidden',!isArtisan);
+
+    if(isArtisan){
+      loadAvailable();
+      loadArtisanJobs();
+    }else{
+      loadClientRequests();
+    }
+
+    if(refreshTimer)clearInterval(refreshTimer);
+
+    refreshTimer=setInterval(()=>{
+      if(profile?.role==='artisan'){
+        loadAvailable();
+        loadArtisanJobs();
+      }else if(profile?.role==='client'){
+        loadClientRequests();
+      }
+    },30000);
   }
 
-  $('logoutBtn').addEventListener('click',async()=>{
-    await client.auth.signOut();
-    showLoggedOut();
-    message('Vous êtes déconnecté.','success');
-  });
-
-  $('requestForm').addEventListener('submit',async e=>{
-    e.preventDefault();
-    const btn=e.submitter;
-    btn.disabled=true;
-    clearMessage();
+  async function sosLogout(){
     try{
-      const payload={
+      const {error}=await client.auth.signOut();
+      if(error)throw error;
+      showLoggedOut();
+      message('Vous êtes déconnecté.','success');
+    }catch(err){
+      message(err.message,'error');
+    }
+  }
+
+  function showClientTab(tab){
+    $('newRequest').classList.toggle('hidden',tab!=='newRequest');
+    $('myRequests').classList.toggle('hidden',tab!=='myRequests');
+    if(tab==='myRequests')loadClientRequests();
+  }
+
+  function showArtisanTab(tab){
+    $('availableJobs').classList.toggle('hidden',tab!=='availableJobs');
+    $('myJobs').classList.toggle('hidden',tab!=='myJobs');
+
+    if(tab==='availableJobs')loadAvailable();
+    if(tab==='myJobs')loadArtisanJobs();
+  }
+
+  $('requestForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+
+    try{
+      const {error}=await client.from('requests').insert({
         client_id:currentUser.id,
         category:$('category').value,
         description:$('description').value.trim(),
         address:$('address').value.trim(),
         urgency:$('urgency').value,
-        status:'pending'
-      };
-      const {error}=await client.from('requests').insert(payload);
-      if(error) throw error;
+        status:'pending',
+        artisan_id:null
+      });
+
+      if(error)throw error;
+
       $('requestForm').reset();
-      message('Votre demande a bien été envoyée aux artisans.','success');
+      message('Votre demande a bien été envoyée.','success');
       await loadClientRequests();
-      switchTab('myRequests');
     }catch(err){
-      message(err.message||"Impossible d'envoyer la demande.",'error');
-    }finally{
-      btn.disabled=false;
+      message(err.message,'error');
     }
   });
 
-  function switchTab(id){
-    document.querySelectorAll('.tabPanel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
-    document.querySelectorAll('.tabs button[data-tab]').forEach(btn=>{
-      const active=btn.dataset.tab===id;
-      btn.className=active?'primary':'secondary';
-    });
-  }
-  document.querySelectorAll('[data-tab]').forEach(btn=>
-    btn.addEventListener('click',()=>switchTab(btn.dataset.tab))
-  );
-
-    async function loadClientRequests(){
+  async function loadClientRequests(){
     if(!currentUser)return;
+
     const box=$('clientRequests');
     box.innerHTML='<p class="muted">Chargement…</p>';
 
@@ -253,11 +582,12 @@
       if(qErr)throw qErr;
 
       let interventions=[];
+
       const {data:interventionData,error:iErr}=await client.from('interventions')
         .select('*')
         .in('request_id',ids);
 
-      if(!iErr) interventions=interventionData||[];
+      if(!iErr)interventions=interventionData||[];
 
       box.innerHTML=requests.map(r=>{
         const qs=(quotes||[]).filter(q=>String(q.request_id)===String(r.id));
@@ -275,7 +605,6 @@
             <b>Devis : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
             <p class="small">${esc(q.details||'')}</p>
             <span class="status">${esc(q.status||'proposé')}</span>
-
             ${q.status==='pending'?`
               <div class="actions">
                 <button class="primary" onclick="window.sosQuote(${q.id},'accepted')">Accepter le devis</button>
@@ -290,21 +619,24 @@
 
     }catch(err){
       box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
-    }  window.sosQuote=async(id,status)=>{
-    try{
-      const {error}=await client.from('quotes').update({status}).eq('id',id);
-      if(error)throw error;
-      message(status==='accepted'?'Devis accepté. L’artisan pourra organiser l’intervention.':'Devis refusé.','success');
-      await loadClientRequests();
-    }catch(err){
-      message(err.message,'error');
     }
-  };
   }
+
+  window.sosQuote=async(id,status)=>{
     try{
-      const {error}=await client.from('quotes').update({status}).eq('id',id);
+      const {error}=await client.from('quotes')
+        .update({status})
+        .eq('id',id);
+
       if(error)throw error;
-      message(status==='accepted'?'Devis accepté. L’artisan pourra organiser l’intervention.':'Devis refusé.','success');
+
+      message(
+        status==='accepted'
+          ?'Devis accepté. L’artisan pourra organiser l’intervention.'
+          :'Devis refusé.',
+        'success'
+      );
+
       await loadClientRequests();
     }catch(err){
       message(err.message,'error');
@@ -312,25 +644,42 @@
   };
 
   async function loadAvailable(){
-    if(!currentUser||profile?.role!=='artisan')return;
-    const box=$('availableList');
+    if(!currentUser||!profile)return;
+
+    const box=$('availableRequests');
     box.innerHTML='<p class="muted">Chargement…</p>';
+
     try{
-      let query=client.from('requests').select('*').is('artisan_id',null)
-        .eq('status','pending').order('created_at',{ascending:false});
-      if(profile.trade)query=query.eq('category',profile.trade);
-      const {data,error}=await query;
+      const {data:requests,error}=await client.from('requests')
+        .select('*')
+        .eq('status','pending')
+        .is('artisan_id',null)
+        .order('created_at',{ascending:false});
+
       if(error)throw error;
-      if(!data?.length){
-        box.innerHTML='<p class="muted">Aucune demande disponible pour votre métier pour le moment.</p>';
+
+      const matching=(requests||[]).filter(r=>
+        String(r.category||'').trim().toLowerCase()===
+        String(profile.trade||'').trim().toLowerCase()
+      );
+
+      if(!matching.length){
+        box.innerHTML='<p class="muted">Aucune demande disponible pour votre métier.</p>';
         return;
       }
-      box.innerHTML=data.map(r=>`<article class="card">
-        <div class="item-title"><h3>${esc(r.category)}</h3><span class="status wait">En attente</span></div>
-        <p>${esc(r.description)}</p>
-        <p class="muted small">${esc(r.address)} · ${esc(r.urgency||'')} · ${date(r.created_at)}</p>
-        <button class="primary" style="width:100%" onclick="window.sosClaim(${r.id})">Prendre cette demande</button>
-      </article>`).join('');
+
+      box.innerHTML=matching.map(r=>`
+        <article class="card">
+          <div class="item-title">
+            <h3>${esc(r.category)}</h3>
+            <span class="status wait">${esc(r.urgency||'Normal')}</span>
+          </div>
+          <p>${esc(r.description)}</p>
+          <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
+          <button class="primary" onclick="window.sosClaim(${r.id})">Prendre en charge</button>
+        </article>
+      `).join('');
+
     }catch(err){
       box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
     }
@@ -338,71 +687,79 @@
 
   window.sosClaim=async(id)=>{
     try{
-      const {data,error}=await client.rpc('claim_request',{p_request_id:id});
+      const {error}=await client.rpc('claim_request',{
+        p_request_id:id
+      });
+
       if(error)throw error;
-      if(!data){
-        message('Cette demande vient d’être prise par un autre artisan.','error');
-      }else{
-        message('Demande attribuée à votre compte. Vous pouvez maintenant envoyer un devis.','success');
-      }
+
+      message('Demande prise en charge.','success');
       await loadAvailable();
       await loadArtisanJobs();
     }catch(err){
-      message(err.message||'Impossible de prendre cette demande.','error');
+      message(err.message,'error');
     }
   };
 
   async function loadArtisanJobs(){
-    if(!currentUser||profile?.role!=='artisan')return;
-    const box=$('artisanList');
+    if(!currentUser)return;
+
+    const box=$('artisanRequests');
     box.innerHTML='<p class="muted">Chargement…</p>';
+
     try{
-      const {data:requests,error}=await client.from('requests').select('*')
-        .eq('artisan_id',currentUser.id).order('created_at',{ascending:false});
+      const {data:requests,error}=await client.from('requests')
+        .select('*')
+        .eq('artisan_id',currentUser.id)
+        .order('created_at',{ascending:false});
+
       if(error)throw error;
+
       if(!requests?.length){
-        box.innerHTML='<p class="muted">Vous n’avez pas encore accepté de demande.</p>';
+        box.innerHTML='<p class="muted">Vous n’avez pas encore d’intervention.</p>';
         return;
       }
+
       const ids=requests.map(r=>r.id);
-      const {data:quotes,error:qErr}=await client.from('quotes').select('*').in('request_id',ids);
+
+      const {data:quotes,error:qErr}=await client.from('quotes')
+        .select('*')
+        .in('request_id',ids);
+
       if(qErr)throw qErr;
-      const {data:ivs,error:iErr}=await client.from('interventions').select('*').in('request_id',ids);
-      if(iErr)throw iErr;
 
       box.innerHTML=requests.map(r=>{
-        const qs=(quotes||[]).filter(q=>q.request_id===r.id);
-        const iv=(ivs||[]).find(i=>i.request_id===r.id);
+        const qs=(quotes||[]).filter(q=>String(q.request_id)===String(r.id));
+
         return `<article class="card">
-          <div class="item-title"><h3>${esc(r.category)}</h3>
-          <span class="status">${esc(r.status||'attribuée')}</span></div>
+          <div class="item-title">
+            <h3>${esc(r.category)}</h3>
+            <span class="status">${esc(r.status||'En cours')}</span>
+          </div>
           <p>${esc(r.description)}</p>
           <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
-          ${qs.map(q=>`<div class="notice">
-            <b>Votre devis : ${q.amount!=null?esc(q.amount)+' €':'—'}</b>
-            <p class="small">${esc(q.details||'')}</p>
-            <span class="status">${esc(q.status||'en attente')}</span>
-          </div>`).join('')}
-          ${!qs.length?`
-            <div class="field"><label>Montant du devis (€)</label>
-            <input id="amount-${r.id}" type="number" min="1" step="0.01" placeholder="Ex. 120"></div>
-            <div class="field"><label>Détails du devis</label>
-            <textarea id="details-${r.id}" placeholder="Main-d’œuvre, fournitures, déplacement…"></textarea></div>
-            <button class="primary" style="width:100%" onclick="window.sosSendQuote(${r.id})">Envoyer le devis au client</button>
-          `:''}
-          ${qs.some(q=>q.status==='accepted')?(!iv?`
-            <button class="primary" style="width:100%;margin-top:10px" onclick="window.sosStartJob(${r.id})">Créer le suivi d’intervention</button>
-          `:`
-            <div class="field"><label>Statut de l’intervention</label>
-            <select id="ivstatus-${iv.id}">
-              <option value="planned" ${iv.status==='planned'?'selected':''}>Planifiée</option>
-              <option value="in_progress" ${iv.status==='in_progress'?'selected':''}>En cours</option>
-              <option value="completed" ${iv.status==='completed'?'selected':''}>Terminée</option>
-            </select></div>
-            <button class="secondary" style="width:100%" onclick="window.sosUpdateJob(${iv.id})">Mettre à jour le suivi</button>
-          `):''}
+
+          <h4>Envoyer un devis</h4>
+          <div class="field">
+            <label for="amount-${r.id}">Montant en euros</label>
+            <input id="amount-${r.id}" type="number" min="1" step="0.01" placeholder="Exemple : 120">
+          </div>
+          <div class="field">
+            <label for="details-${r.id}">Détails du devis</label>
+            <textarea id="details-${r.id}" placeholder="Décrivez les travaux et prestations"></textarea>
+          </div>
+          <button class="primary" onclick="window.sosSendQuote(${r.id})">Envoyer le devis</button>
+
+          ${qs.map(q=>`
+            <div class="notice">
+              <b>Devis envoyé : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
+              <p class="small">${esc(q.details||'')}</p>
+              <span class="status">${esc(q.status||'En attente')}</span>
+            </div>
+          `).join('')}
         </article>`;
       }).join('');
+
     }catch(err){
       box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
     }
@@ -411,17 +768,23 @@
   window.sosSendQuote=async(id)=>{
     const amount=Number($('amount-'+id).value);
     const details=$('details-'+id).value.trim();
+
     if(!Number.isFinite(amount)||amount<=0){
       message('Indiquez un montant valide.','error');
       return;
     }
+
     try{
-      const {data:{session}} = await client.auth.getSession();
-message('Session : ' + (session ? session.user.id : 'Aucune session'));
       const {error}=await client.from('quotes').insert({
-        request_id:id,artisan_id:currentUser.id,amount,details,status:'pending'
+        request_id:id,
+        artisan_id:currentUser.id,
+        amount,
+        details,
+        status:'pending'
       });
+
       if(error)throw error;
+
       message('Devis envoyé au client.','success');
       await loadArtisanJobs();
     }catch(err){
@@ -429,46 +792,22 @@ message('Session : ' + (session ? session.user.id : 'Aucune session'));
     }
   };
 
-  window.sosStartJob=async(id)=>{
-    try{
-      const {error}=await client.from('interventions').insert({
-        request_id:id,artisan_id:currentUser.id,status:'planned'
-      });
-      if(error)throw error;
-      message('Suivi d’intervention créé.','success');
-      await loadArtisanJobs();
-    }catch(err){
-      message(err.message,'error');
-    }
-  };
-
-  window.sosUpdateJob=async(id)=>{
-    try{
-      const status=$('ivstatus-'+id).value;
-      const {error}=await client.from('interventions').update({
-        status,completed_at:status==='completed'?new Date().toISOString():null
-      }).eq('id',id);
-      if(error)throw error;
-      message('Statut de l’intervention mis à jour.','success');
-      await loadArtisanJobs();
-    }catch(err){
-      message(err.message,'error');
-    }
-  };
-
-  client.auth.onAuthStateChange((_event,session)=>{
-    if(session?.user){
-      setTimeout(()=>loadSession().catch(err=>message(err.message,'error')),0);
-    }else{
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){
       showLoggedOut();
     }
   });
 
-  loadSession().catch(err=>{
-    showLoggedOut();
-    message(err.message||'Connexion impossible. Vérifiez la configuration Supabase.','error');
-  });
-})();
+  async function startApp(){
+    try{
+      await loadSession();
+    }catch(err){
+      message(err.message,'error');
+    }
+  }
+
+  startApp();
 </script>
+
 </body>
 </html>
