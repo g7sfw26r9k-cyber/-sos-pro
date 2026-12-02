@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -7,164 +8,49 @@
   <meta name="description" content="SOS PRO — dépannage et travaux à domicile.">
   <title>SOS PRO</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
-      --blue:#1268e8;
-      --ink:#17243a;
-      --muted:#66758b;
-      --line:#e4eaf2;
-      --bg:#f4f7fb;
-      --green:#14804a;
-      --red:#c43c43;
+      --blue:#1268e8; --ink:#17243a; --muted:#66758b;
+      --line:#e4eaf2; --bg:#f4f7fb; --green:#14804a; --red:#c43c43;
     }
-
     * { box-sizing:border-box; }
-
-    body {
-      margin:0;
-      background:var(--bg);
-      color:var(--ink);
-      font-family:Arial,sans-serif;
-    }
-
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Arial,sans-serif; }
     button,input,select,textarea { font:inherit; }
-
-    button {
-      cursor:pointer;
-      border:0;
-      border-radius:12px;
-      padding:12px 16px;
-      font-weight:700;
-    }
-
-    .primary { background:var(--blue);color:white; }
-    .secondary { background:#eaf2ff;color:var(--blue); }
-    .danger { background:#fff0f0;color:var(--red); }
+    button { cursor:pointer; border:0; border-radius:12px; padding:12px 16px; font-weight:700; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .primary { background:var(--blue); color:white; }
+    .secondary { background:#eaf2ff; color:var(--blue); }
+    .danger { background:#fff0f0; color:var(--red); }
     .muted { color:var(--muted); }
     .hidden { display:none!important; }
-
-    header {
-      background:linear-gradient(130deg,#1268e8,#0648ad);
-      color:white;
-      padding:22px 18px 26px;
-      border-radius:0 0 24px 24px;
-    }
-
-    header .top {
-      max-width:900px;
-      margin:auto;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-    }
-
-    header h1 { font-size:25px;margin:0; }
-    header p { margin:7px 0 0;color:#e3efff;font-size:14px; }
-
-    .wrap {
-      max-width:900px;
-      margin:18px auto;
-      padding:0 14px 40px;
-    }
-
-    .panel,.card {
-      background:white;
-      border:1px solid var(--line);
-      border-radius:18px;
-      padding:18px;
-      margin:14px 0;
-      box-shadow:0 5px 18px #1a3b6510;
-    }
-
-    .tabs,.actions,.auth-switch,.row {
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-    }
-
+    header { background:linear-gradient(130deg,#1268e8,#0648ad); color:white; padding:22px 18px 26px; border-radius:0 0 24px 24px; }
+    header .top { max-width:900px; margin:auto; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    header h1 { font-size:25px; margin:0; }
+    header p { margin:7px 0 0; color:#e3efff; font-size:14px; }
+    .wrap { max-width:900px; margin:18px auto; padding:0 14px 40px; }
+    .panel,.card { background:white; border:1px solid var(--line); border-radius:18px; padding:18px; margin:14px 0; box-shadow:0 5px 18px #1a3b6510; }
+    .tabs,.actions,.auth-switch,.row { display:flex; gap:8px; flex-wrap:wrap; }
     .tabs { margin:14px 0; }
-    .tabs button,.auth-switch button { flex:1;min-width:120px; }
-
+    .tabs button,.auth-switch button { flex:1; min-width:120px; }
     .field { margin:12px 0; }
-    .field label {
-      display:block;
-      font-weight:700;
-      font-size:13px;
-      margin-bottom:6px;
-    }
-
-    .field input,.field select,.field textarea {
-      width:100%;
-      border:1px solid #d8e0eb;
-      border-radius:11px;
-      padding:12px;
-      background:white;
-      color:var(--ink);
-    }
-
-    textarea { min-height:100px;resize:vertical; }
-
-    .status {
-      display:inline-block;
-      background:#edf3fb;
-      color:#31506f;
-      padding:5px 9px;
-      border-radius:20px;
-      font-size:12px;
-      font-weight:700;
-    }
-
-    .status.ok { background:#e7f7ee;color:var(--green); }
-    .status.wait { background:#fff4df;color:#8a5a00; }
-
+    .field label { display:block; font-weight:700; font-size:13px; margin-bottom:6px; }
+    .field input,.field select,.field textarea { width:100%; border:1px solid #d8e0eb; border-radius:11px; padding:12px; background:white; color:var(--ink); }
+    textarea { min-height:100px; resize:vertical; }
+    .status { display:inline-block; background:#edf3fb; color:#31506f; padding:5px 9px; border-radius:20px; font-size:12px; font-weight:700; }
+    .status.ok { background:#e7f7ee; color:var(--green); }
+    .status.wait { background:#fff4df; color:#8a5a00; }
     .small { font-size:13px; }
-
-    .notice {
-      padding:12px;
-      border-radius:12px;
-      background:#eef5ff;
-      color:#174b91;
-      font-size:13px;
-      margin:12px 0;
-    }
-
-    .error { background:#fff0f0;color:#a52e36; }
-    .success { background:#e9f8ef;color:#17663d; }
-
-    .item-title {
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      align-items:flex-start;
-    }
-
+    .notice { padding:12px; border-radius:12px; background:#eef5ff; color:#174b91; font-size:13px; margin:12px 0; }
+    .error { background:#fff0f0; color:#a52e36; }
+    .success { background:#e9f8ef; color:#17663d; }
+    .item-title { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
     .actions { margin-top:12px; }
     .actions button { flex:1; }
-
-    .brand { font-weight:900;letter-spacing:.5px; }
+    .brand { font-weight:900; letter-spacing:.5px; }
     .brand span { color:#9fc6ff; }
-
-    .footer {
-      text-align:center;
-      color:#8390a3;
-      font-size:12px;
-      padding:20px;
-    }
-
-    .pill {
-      display:inline-flex;
-      background:#eef4fc;
-      border-radius:30px;
-      padding:7px 10px;
-      font-size:12px;
-      font-weight:700;
-    }
-
-    @media(min-width:650px) {
-      .grid { display:grid;grid-template-columns:repeat(2,1fr);gap:12px; }
-    }
+    .footer { text-align:center; color:#8390a3; font-size:12px; padding:20px; }
+    .pill { display:inline-flex; background:#eef4fc; border-radius:30px; padding:7px 10px; font-size:12px; font-weight:700; }
+    @media(min-width:650px) { .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; } }
   </style>
 </head>
 <body>
@@ -180,15 +66,14 @@
 </header>
 
 <main class="wrap">
-  <div id="globalMessage" class="notice hidden"></div>
+  <div id="globalMessage" class="notice hidden" role="status" aria-live="polite"></div>
 
   <section id="authSection" class="panel">
     <h2 id="authTitle">Connexion</h2>
     <div class="auth-switch">
-      <button class="primary" id="loginTab" onclick="setAuthMode('login')">Connexion</button>
-      <button class="secondary" id="registerTab" onclick="setAuthMode('register')">Créer un compte</button>
+      <button class="primary" id="loginTab" type="button" onclick="setAuthMode('login')">Connexion</button>
+      <button class="secondary" id="registerTab" type="button" onclick="setAuthMode('register')">Créer un compte</button>
     </div>
-
     <form id="authForm">
       <div class="field">
         <label for="authEmail">Adresse e-mail</label>
@@ -230,7 +115,6 @@
               <option>Climatisation</option>
               <option>Menuiserie</option>
               <option>Peinture</option>
-
               <option>Multiservices</option>
             </select>
           </div>
@@ -247,16 +131,15 @@
           <h2 id="welcomeTitle">Bienvenue</h2>
           <p class="muted small" id="profileInfo"></p>
         </div>
-        <button class="danger" onclick="sosLogout()">Déconnexion</button>
+        <button class="danger" type="button" onclick="sosLogout()">Déconnexion</button>
       </div>
     </div>
 
     <div id="clientArea" class="hidden">
       <div class="tabs">
-        <button class="primary" onclick="showClientTab('newRequest')">Nouvelle demande</button>
-        <button class="secondary" onclick="showClientTab('myRequests')">Mes demandes</button>
+        <button class="primary" type="button" onclick="showClientTab('newRequest')">Nouvelle demande</button>
+        <button class="secondary" type="button" onclick="showClientTab('myRequests')">Mes demandes</button>
       </div>
-
       <section id="newRequest" class="panel">
         <h2>Demander une intervention</h2>
         <form id="requestForm">
@@ -264,14 +147,10 @@
             <label for="category">Type de dépannage</label>
             <select id="category" required>
               <option value="">Choisir un métier</option>
-              <option>Plomberie</option>
-              <option>Électricité</option>
-              <option>Serrurerie</option>
-              <option>Chauffage</option>
-              <option>Climatisation</option>
-              <option>Menuiserie</option>
-              <option>Peinture</option>
-              <option>Multiservices</option>
+              <option>Plomberie</option><option>Électricité</option>
+              <option>Serrurerie</option><option>Chauffage</option>
+              <option>Climatisation</option><option>Menuiserie</option>
+              <option>Peinture</option><option>Multiservices</option>
             </select>
           </div>
           <div class="field">
@@ -293,33 +172,24 @@
           <button class="primary" type="submit">Envoyer ma demande</button>
         </form>
       </section>
-
       <section id="myRequests" class="panel hidden">
         <h2>Mes demandes et devis</h2>
-        <div id="clientRequests">
-          <p class="muted">Chargement…</p>
-        </div>
+        <div id="clientRequests"><p class="muted">Chargement…</p></div>
       </section>
     </div>
 
     <div id="artisanArea" class="hidden">
       <div class="tabs">
-        <button class="primary" onclick="showArtisanTab('availableJobs')">Demandes disponibles</button>
-        <button class="secondary" onclick="showArtisanTab('myJobs')">Mes interventions</button>
+        <button class="primary" type="button" onclick="showArtisanTab('availableJobs')">Demandes disponibles</button>
+        <button class="secondary" type="button" onclick="showArtisanTab('myJobs')">Mes interventions</button>
       </div>
-
       <section id="availableJobs" class="panel">
         <h2>Demandes disponibles</h2>
-        <div id="availableRequests">
-          <p class="muted">Chargement…</p>
-        </div>
+        <div id="availableRequests"><p class="muted">Chargement…</p></div>
       </section>
-
       <section id="myJobs" class="panel hidden">
         <h2>Mes interventions</h2>
-        <div id="artisanRequests">
-          <p class="muted">Chargement…</p>
-        </div>
+        <div id="artisanRequests"><p class="muted">Chargement…</p></div>
       </section>
     </div>
   </section>
@@ -338,8 +208,9 @@
   let currentUser = null;
   let profile = null;
   let refreshTimer = null;
+  let busy = false;
 
-  function message(text,type='notice'){
+  function message(text,type='notice') {
     const box=$('globalMessage');
     box.textContent=text;
     box.className='notice '+type;
@@ -347,22 +218,19 @@
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  function esc(value){
+  function esc(value) {
     return String(value??'').replace(/[&<>"']/g,char=>({
-      '&':'&amp;',
-      '<':'&lt;',
-      '>':'&gt;',
-      '"':'&quot;',
-      "'":'&#39;'
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[char]));
   }
 
-  function date(value){
-    if(!value)return '';
-    return new Date(value).toLocaleString('fr-FR');
+  function date(value) {
+    if(!value) return '';
+    const parsed=new Date(value);
+    return Number.isNaN(parsed.getTime())?'':parsed.toLocaleString('fr-FR');
   }
 
-  function setAuthMode(mode){
+  function setAuthMode(mode) {
     authMode=mode;
     $('authTitle').textContent=mode==='login'?'Connexion':'Créer un compte';
     $('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';
@@ -370,112 +238,79 @@
     $('registerTab').className=mode==='register'?'primary':'secondary';
     $('registerFields').classList.toggle('hidden',mode!=='register');
     $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
+    $('fullName').required=mode==='register';
   }
 
   $('role').addEventListener('change',()=>{
     $('artisanFields').classList.toggle('hidden',$('role').value!=='artisan');
+    $('trade').required=$('role').value==='artisan';
   });
 
   $('authForm').addEventListener('submit',async event=>{
     event.preventDefault();
-
+    if(busy) return;
+    busy=true;
+    $('authSubmit').disabled=true;
     const email=$('authEmail').value.trim();
     const password=$('authPassword').value;
 
-    try{
-      if(authMode==='login'){
+    try {
+      if(authMode==='login') {
         const {error}=await client.auth.signInWithPassword({email,password});
-        if(error)throw error;
+        if(error) throw error;
         message('Connexion réussie.','success');
-      }else{
+      } else {
         const role=$('role').value;
         const fullName=$('fullName').value.trim();
         const phone=$('phone').value.trim();
         const company=$('company').value.trim();
         const trade=$('trade').value;
-
-        if(!fullName){
-          message('Indiquez votre nom et prénom.','error');
-          return;
-        }
-
-        if(role==='artisan'&&!trade){
-          message('Choisissez votre métier.','error');
-          return;
-        }
+        if(!fullName) throw new Error('Indiquez votre nom et prénom.');
+        if(role==='artisan'&&!trade) throw new Error('Choisissez votre métier.');
 
         const {data,error}=await client.auth.signUp({
-          email,
-          password,
-          options:{
-            data:{
-              full_name:fullName,
-              role,
-              phone,
-              company,
-              trade
-            }
-          }
-
+          email,password,
+          options:{data:{full_name:fullName,role,phone,company,trade}}
         });
-
-        if(error)throw error;
-
-        if(data.session){
-          message('Compte créé avec succès.','success');
-        }else{
-          message('Compte créé. Vérifiez votre boîte e-mail pour confirmer votre inscription.','success');
-        }
+        if(error) throw error;
+        message(data.session?'Compte créé avec succès.':'Compte créé. Vérifiez votre boîte e-mail pour confirmer votre inscription.','success');
       }
-
       await loadSession();
-    }catch(err){
-      message(err.message,'error');
+    } catch(err) {
+      message(err.message||'Une erreur est survenue.','error');
+    } finally {
+      busy=false;
+      $('authSubmit').disabled=false;
     }
   });
 
-  async function loadSession(){
+  async function loadSession() {
     const {data,error}=await client.auth.getSession();
-    if(error)throw error;
-
+    if(error) throw error;
     const user=data.session?.user;
-
-    if(!user){
-      showLoggedOut();
-      return;
-    }
-
+    if(!user) { showLoggedOut(); return; }
     currentUser=user;
 
-    const {data:profileData,error:profileError}=await client
-      .from('profiles')
-      .select('*')
-      .eq('user_id',user.id)
-      .maybeSingle();
-
-    if(profileError)throw profileError;
-
-    if(!profileData){
-      throw new Error("Votre profil n'a pas encore été créé. Déconnectez-vous puis reconnectez-vous. Si le problème persiste, vérifiez le déclencheur Supabase.");
-    }
-
+    const {data:profileData,error:profileError}=await client.from('profiles')
+      .select('*').eq('user_id',user.id).maybeSingle();
+    if(profileError) throw profileError;
+    if(!profileData) throw new Error("Votre profil n'a pas encore été créé. Déconnectez-vous puis reconnectez-vous. Si le problème persiste, vérifiez le déclencheur Supabase.");
     profile=profileData;
     showLoggedIn();
   }
 
-  function showLoggedOut(){
-    currentUser=null;
-    profile=null;
+  function showLoggedOut() {
+    currentUser=null; profile=null;
     $('authSection').classList.remove('hidden');
     $('appSection').classList.add('hidden');
     $('headerUser').textContent='';
-    if(refreshTimer)clearInterval(refreshTimer);
+    if(refreshTimer) clearInterval(refreshTimer);
+    refreshTimer=null;
   }
 
-  function showLoggedIn(){
+  function showLoggedIn() {
     $('authSection').classList.add('hidden');
     $('appSection').classList.remove('hidden');
-
     $('headerUser').textContent=profile.full_name||currentUser.email||'';
     $('welcomeTitle').textContent='Bienvenue '+(profile.full_name||'');
     $('profileInfo').textContent=profile.role==='artisan'
@@ -483,58 +318,47 @@
       :'Espace client';
 
     const isArtisan=profile.role==='artisan';
-
     $('clientArea').classList.toggle('hidden',isArtisan);
     $('artisanArea').classList.toggle('hidden',!isArtisan);
 
-    if(isArtisan){
-      loadAvailable();
-      loadArtisanJobs();
-    }else{
-      loadClientRequests();
-    }
+    if(isArtisan) { loadAvailable(); loadArtisanJobs(); }
+    else loadClientRequests();
 
-    if(refreshTimer)clearInterval(refreshTimer);
-
+    if(refreshTimer) clearInterval(refreshTimer);
     refreshTimer=setInterval(()=>{
-      if(profile?.role==='artisan'){
-        loadAvailable();
-        loadArtisanJobs();
-      }else if(profile?.role==='client'){
-        loadClientRequests();
-      }
+      if(profile?.role==='artisan') { loadAvailable(); loadArtisanJobs(); }
+      else if(profile?.role==='client') loadClientRequests();
     },30000);
   }
 
-  async function sosLogout(){
-    try{
+  async function sosLogout() {
+    try {
       const {error}=await client.auth.signOut();
-      if(error)throw error;
+      if(error) throw error;
       showLoggedOut();
       message('Vous êtes déconnecté.','success');
-    }catch(err){
-      message(err.message,'error');
-    }
+    } catch(err) { message(err.message,'error'); }
   }
 
-  function showClientTab(tab){
+  function showClientTab(tab) {
     $('newRequest').classList.toggle('hidden',tab!=='newRequest');
     $('myRequests').classList.toggle('hidden',tab!=='myRequests');
-    if(tab==='myRequests')loadClientRequests();
+    if(tab==='myRequests') loadClientRequests();
   }
 
-  function showArtisanTab(tab){
+  function showArtisanTab(tab) {
     $('availableJobs').classList.toggle('hidden',tab!=='availableJobs');
     $('myJobs').classList.toggle('hidden',tab!=='myJobs');
-
-    if(tab==='availableJobs')loadAvailable();
-    if(tab==='myJobs')loadArtisanJobs();
+    if(tab==='availableJobs') loadAvailable();
+    if(tab==='myJobs') loadArtisanJobs();
   }
 
   $('requestForm').addEventListener('submit',async event=>{
     event.preventDefault();
-
-    try{
+    const submitButton=$('requestForm').querySelector('button[type="submit"]');
+    if(busy) return;
+    busy=true; submitButton.disabled=true;
+    try {
       const {error}=await client.from('requests').insert({
         client_id:currentUser.id,
         category:$('category').value,
@@ -544,57 +368,41 @@
         status:'pending',
         artisan_id:null
       });
-
-      if(error)throw error;
-
+      if(error) throw error;
       $('requestForm').reset();
       message('Votre demande a bien été envoyée.','success');
       await loadClientRequests();
-    }catch(err){
-      message(err.message,'error');
-    }
+    } catch(err) {
+      message(err.message||'Impossible d’envoyer la demande.','error');
+    } finally { busy=false; submitButton.disabled=false; }
   });
 
-  async function loadClientRequests(){
-    if(!currentUser)return;
-
+  async function loadClientRequests() {
+    if(!currentUser) return;
     const box=$('clientRequests');
     box.innerHTML='<p class="muted">Chargement…</p>';
-
-    try{
-      const {data:requests,error}=await client.from('requests')
-        .select('*')
-        .eq('client_id',currentUser.id)
-        .order('created_at',{ascending:false});
-
-      if(error)throw error;
-
-      if(!requests?.length){
+    try {
+      const {data:requests,error}=await client.from('requests').select('*')
+        .eq('client_id',currentUser.id).order('created_at',{ascending:false});
+      if(error) throw error;
+      if(!requests?.length) {
         box.innerHTML='<p class="muted">Vous n’avez pas encore envoyé de demande.</p>';
         return;
       }
 
       const ids=requests.map(r=>r.id);
-
-      const {data:quotes,error:qErr}=await client.from('quotes')
-        .select('*')
-        .in('request_id',ids)
-        .order('created_at',{ascending:false});
-
-      if(qErr)throw qErr;
+      const {data:quotes,error:qErr}=await client.from('quotes').select('*')
+        .in('request_id',ids).order('created_at',{ascending:false});
+      if(qErr) throw qErr;
 
       let interventions=[];
-
       const {data:interventionData,error:iErr}=await client.from('interventions')
-        .select('*')
-        .in('request_id',ids);
-
-      if(!iErr)interventions=interventionData||[];
+        .select('*').in('request_id',ids);
+      if(!iErr) interventions=interventionData||[];
 
       box.innerHTML=requests.map(r=>{
         const qs=(quotes||[]).filter(q=>String(q.request_id)===String(r.id));
         const iv=interventions.find(i=>String(i.request_id)===String(r.id));
-
         return `<article class="card">
           <div class="item-title">
             <h3>${esc(r.category)}</h3>
@@ -602,74 +410,48 @@
           </div>
           <p class="small">${esc(r.description)}</p>
           <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
-
           ${qs.map(q=>`<div class="notice">
             <b>Devis : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
             <p class="small">${esc(q.details||'')}</p>
             <span class="status">${esc(q.status||'proposé')}</span>
             ${q.status==='pending'?`
               <div class="actions">
-                <button class="primary" onclick="window.sosQuote(${q.id},'accepted')">Accepter le devis</button>
-                <button class="danger" onclick="window.sosQuote(${q.id},'refused')">Refuser</button>
-              </div>
-            `:''}
+                <button class="primary" type="button" onclick="window.sosQuote(${Number(q.id)},'accepted')">Accepter le devis</button>
+                <button class="danger" type="button" onclick="window.sosQuote(${Number(q.id)},'refused')">Refuser</button>
+              </div>`:''}
           </div>`).join('')}
-
           ${iv?`<p><span class="pill">Intervention : ${esc(iv.status||'à planifier')}</span></p>`:''}
         </article>`;
       }).join('');
-
-    }catch(err){
-      box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
+    } catch(err) {
+      box.innerHTML=`<p class="notice error">${esc(err.message||'Impossible de charger vos demandes.')}</p>`;
     }
   }
 
   window.sosQuote=async(id,status)=>{
-    try{
-      const {error}=await client.from('quotes')
-        .update({status})
-        .eq('id',id);
-
-      if(error)throw error;
-
-      message(
-        status==='accepted'
-          ?'Devis accepté. L’artisan pourra organiser l’intervention.'
-          :'Devis refusé.',
-        'success'
-      );
-
+    try {
+      const {error}=await client.from('quotes').update({status}).eq('id',id);
+      if(error) throw error;
+      message(status==='accepted'?'Devis accepté. L’artisan pourra organiser l’intervention.':'Devis refusé.','success');
       await loadClientRequests();
-    }catch(err){
-      message(err.message,'error');
-    }
+    } catch(err) { message(err.message||'Impossible de mettre à jour le devis.','error'); }
   };
 
-  async function loadAvailable(){
-    if(!currentUser||!profile)return;
-
+  async function loadAvailable() {
+    if(!currentUser||!profile) return;
     const box=$('availableRequests');
     box.innerHTML='<p class="muted">Chargement…</p>';
-
-    try{
-      const {data:requests,error}=await client.from('requests')
-        .select('*')
-        .eq('status','pending')
-        .is('artisan_id',null)
-        .order('created_at',{ascending:false});
-
-      if(error)throw error;
-
+    try {
+      const {data:requests,error}=await client.from('requests').select('*')
+        .eq('status','pending').is('artisan_id',null).order('created_at',{ascending:false});
+      if(error) throw error;
       const matching=(requests||[]).filter(r=>
-        String(r.category||'').trim().toLowerCase()===
-        String(profile.trade||'').trim().toLowerCase()
+        String(r.category||'').trim().toLowerCase()===String(profile.trade||'').trim().toLowerCase()
       );
-
-      if(!matching.length){
+      if(!matching.length) {
         box.innerHTML='<p class="muted">Aucune demande disponible pour votre métier.</p>';
         return;
       }
-
       box.innerHTML=matching.map(r=>`
         <article class="card">
           <div class="item-title">
@@ -678,61 +460,42 @@
           </div>
           <p>${esc(r.description)}</p>
           <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
-          <button class="primary" onclick="window.sosClaim(${r.id})">Prendre en charge</button>
-        </article>
-      `).join('');
-
-    }catch(err){
-      box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
+          <button class="primary" type="button" onclick="window.sosClaim(${Number(r.id)})">Prendre en charge</button>
+        </article>`).join('');
+    } catch(err) {
+      box.innerHTML=`<p class="notice error">${esc(err.message||'Impossible de charger les demandes.')}</p>`;
     }
   }
 
   window.sosClaim=async(id)=>{
-    try{
-      const {error}=await client.rpc('claim_request',{
-        p_request_id:id
-      });
-
-      if(error)throw error;
-
+    try {
+      const {error}=await client.rpc('claim_request',{p_request_id:id});
+      if(error) throw error;
       message('Demande prise en charge.','success');
       await loadAvailable();
       await loadArtisanJobs();
-    }catch(err){
-      message(err.message,'error');
-    }
+    } catch(err) { message(err.message||'Impossible de prendre en charge cette demande.','error'); }
   };
 
-  async function loadArtisanJobs(){
-    if(!currentUser)return;
-
+  async function loadArtisanJobs() {
+    if(!currentUser) return;
     const box=$('artisanRequests');
     box.innerHTML='<p class="muted">Chargement…</p>';
-
-    try{
-      const {data:requests,error}=await client.from('requests')
-        .select('*')
-        .eq('artisan_id',currentUser.id)
-        .order('created_at',{ascending:false});
-
-      if(error)throw error;
-
-      if(!requests?.length){
+    try {
+      const {data:requests,error}=await client.from('requests').select('*')
+        .eq('artisan_id',currentUser.id).order('created_at',{ascending:false});
+      if(error) throw error;
+      if(!requests?.length) {
         box.innerHTML='<p class="muted">Vous n’avez pas encore d’intervention.</p>';
         return;
       }
 
       const ids=requests.map(r=>r.id);
-
-      const {data:quotes,error:qErr}=await client.from('quotes')
-        .select('*')
-        .in('request_id',ids);
-
-      if(qErr)throw qErr;
+      const {data:quotes,error:qErr}=await client.from('quotes').select('*').in('request_id',ids);
+      if(qErr) throw qErr;
 
       box.innerHTML=requests.map(r=>{
         const qs=(quotes||[]).filter(q=>String(q.request_id)===String(r.id));
-
         return `<article class="card">
           <div class="item-title">
             <h3>${esc(r.category)}</h3>
@@ -740,43 +503,36 @@
           </div>
           <p>${esc(r.description)}</p>
           <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
-
           <h4>Envoyer un devis</h4>
           <div class="field">
-            <label for="amount-${r.id}">Montant en euros</label>
-            <input id="amount-${r.id}" type="number" min="1" step="0.01" placeholder="Exemple : 120">
+            <label for="amount-${esc(r.id)}">Montant en euros</label>
+            <input id="amount-${esc(r.id)}" type="number" min="1" step="0.01" placeholder="Exemple : 120">
           </div>
           <div class="field">
-            <label for="details-${r.id}">Détails du devis</label>
-            <textarea id="details-${r.id}" placeholder="Décrivez les travaux et prestations"></textarea>
+            <label for="details-${esc(r.id)}">Détails du devis</label>
+            <textarea id="details-${esc(r.id)}" placeholder="Décrivez les travaux et prestations"></textarea>
           </div>
-          <button class="primary" onclick="window.sosSendQuote(${r.id})">Envoyer le devis</button>
-
-          ${qs.map(q=>`
-            <div class="notice">
-              <b>Devis envoyé : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
-              <p class="small">${esc(q.details||'')}</p>
-              <span class="status">${esc(q.status||'En attente')}</span>
-            </div>
-          `).join('')}
+          <button class="primary" type="button" onclick="window.sosSendQuote(${Number(r.id)})">Envoyer le devis</button>
+          ${qs.map(q=>`<div class="notice">
+            <b>Devis envoyé : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
+            <p class="small">${esc(q.details||'')}</p>
+            <span class="status">${esc(q.status||'En attente')}</span>
+          </div>`).join('')}
         </article>`;
       }).join('');
-
-    }catch(err){
-      box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
+    } catch(err) {
+      box.innerHTML=`<p class="notice error">${esc(err.message||'Impossible de charger vos interventions.')}</p>`;
     }
   }
 
   window.sosSendQuote=async(id)=>{
-    const amount=Number($('amount-'+id).value);
-    const details=$('details-'+id).value.trim();
-
-    if(!Number.isFinite(amount)||amount<=0){
+    const amount=Number($('amount-'+id)?.value);
+    const details=$('details-'+id)?.value.trim()||'';
+    if(!Number.isFinite(amount)||amount<=0) {
       message('Indiquez un montant valide.','error');
       return;
     }
-
-    try{
+    try {
       const {data:quote,error}=await client.from('quotes').insert({
         request_id:id,
         artisan_id:currentUser.id,
@@ -784,44 +540,35 @@
         details,
         status:'pending'
       }).select('id').single();
+      if(error) throw error;
 
-      if(error)throw error;
-
+      // Déclenche l'envoi du mail via la fonction Supabase déjà créée.
       const {error:emailError}=await client.functions.invoke(
-        'send-quote-email',
+        'resend-email',
         {body:{quoteId:quote.id}}
       );
 
-      if(emailError){
+      if(emailError) {
         message('Devis enregistré, mais e-mail non envoyé : '+emailError.message,'error');
         await loadArtisanJobs();
         return;
       }
-
-      message('Devis envoyé et notification e-mail déclenchée !','success');
+      message('Devis enregistré et notification e-mail déclenchée.','success');
       await loadArtisanJobs();
-
-    }catch(err){
-      message(err.message,'error');
+    } catch(err) {
+      message(err.message||'Impossible d’envoyer le devis.','error');
     }
   };
 
   client.auth.onAuthStateChange((event,session)=>{
-    if(event==='SIGNED_OUT'){
-      showLoggedOut();
-    }
+    if(event==='SIGNED_OUT') showLoggedOut();
   });
 
-  async function startApp(){
-    try{
-      await loadSession();
-    }catch(err){
-      message(err.message,'error');
-    }
+  async function startApp() {
+    try { await loadSession(); }
+    catch(err) { message(err.message||'Impossible de démarrer l’application.','error'); }
   }
-
   startApp();
 </script>
-
 </body>
 </html>
