@@ -543,16 +543,28 @@
       if(error) throw error;
 
       // Déclenche l'envoi du mail via la fonction Supabase déjà créée.
-      const {error:emailError}=await client.functions.invoke(
+            const {data:emailData,error:emailError}=await client.functions.invoke(
         'resend-email',
         {body:{quoteId:quote.id}}
       );
 
       if(emailError) {
-        message('Devis enregistré, mais e-mail non envoyé : '+emailError.message,'error');
+        let details = emailError.message || 'Erreur inconnue';
+        try {
+          const response = emailError.context;
+          if(response && typeof response.clone === 'function') {
+            const responseText = await response.clone().text();
+            if(responseText) details += ' | Détails serveur : ' + responseText;
+          }
+        } catch(parseError) {
+          console.warn('Impossible de lire le détail de la réponse e-mail',parseError);
+        }
+        console.error('Erreur resend-email:',emailError,details);
+        message('Devis enregistré, mais e-mail non envoyé : '+details,'error');
         await loadArtisanJobs();
         return;
       }
+      console.log('Réponse resend-email:',emailData);
       message('Devis enregistré et notification e-mail déclenchée.','success');
       await loadArtisanJobs();
     } catch(err) {
