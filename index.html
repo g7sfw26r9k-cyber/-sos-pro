@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -230,6 +231,7 @@
               <option>Climatisation</option>
               <option>Menuiserie</option>
               <option>Peinture</option>
+
               <option>Multiservices</option>
             </select>
           </div>
@@ -415,213 +417,7 @@
               trade
             }
           }
-        });
-
-        if(error)throw error;
-
-        if(data.session){
-          message('Compte créé avec succès.','success');
-        }else{
-          message('Compte créé. Vérifiez votre boîte e-mail pour confirmer votre inscription.','success');
-        }
-      }
-
-      await loadSession();
-    }catch(err){
-      message(err.message,'error');
-    }
-  });
-
-  async function loadSession(){
-    const {data,error}=await client.auth.getSession();
-    if(error)throw error;
-
-    const user=data.session?.user;
-
-    if(!user){
-      showLoggedOut();
-      return;
-    }
-
-    currentUser=user;
-
-    const {data:profileData,error:profileError}=await client
-      .from('profiles')
-      .select('*')
-      .eq('user_id',user.id)
-      .maybeSingle();
-
-    if(profileError)throw profileError;
-
-    if(!profileData){
-      throw new Error("Votre profil n'a pas encore été créé. Déconnectez-vous puis reconnectez-vous. Si le problème persiste, vérifiez le déclencheur Supabase.");
-    }
-
-    profile=profileData;
-    showLoggedIn();
-  }
-
-  function showLoggedOut(){
-    currentUser=null;
-    profile=null;
-    $('authSection').classList.remove('hidden');
-    $('appSection').classList.add('hidden');
-    $('headerUser').textContent='';
-    if(refreshTimer)clearInterval(refreshTimer);
-  }
-
-  function showLoggedIn(){
-    $('authSection').classList.add('hidden');
-    $('appSection').classList.remove('hidden');
-
-    $('headerUser').textContent=profile.full_name||currentUser.email||'';
-    $('welcomeTitle').textContent='Bienvenue '+(profile.full_name||'');
-    $('profileInfo').textContent=profile.role==='artisan'
-      ?'Espace artisan · '+(profile.trade||'Métier non renseigné')
-      :'Espace client';
-
-    const isArtisan=profile.role==='artisan';
-
-    $('clientArea').classList.toggle('hidden',isArtisan);
-    $('artisanArea').classList.toggle('hidden',!isArtisan);
-
-    if(isArtisan){
-      loadAvailable();
-      loadArtisanJobs();
-    }else{
-      loadClientRequests();
-    }
-
-    if(refreshTimer)clearInterval(refreshTimer);
-
-    refreshTimer=setInterval(()=>{
-      if(profile?.role==='artisan'){
-        loadAvailable();
-        loadArtisanJobs();
-      }else if(profile?.role==='client'){
-        loadClientRequests();
-      }
-    },30000);
-  }
-
-  async function sosLogout(){
-    try{
-      const {error}=await client.auth.signOut();
-      if(error)throw error;
-      showLoggedOut();
-      message('Vous êtes déconnecté.','success');
-    }catch(err){
-      message(err.message,'error');
-    }
-  }
-
-  function showClientTab(tab){
-    $('newRequest').classList.toggle('hidden',tab!=='newRequest');
-    $('myRequests').classList.toggle('hidden',tab!=='myRequests');
-    if(tab==='myRequests')loadClientRequests();
-  }
-
-  function showArtisanTab(tab){
-    $('availableJobs').classList.toggle('hidden',tab!=='availableJobs');
-    $('myJobs').classList.toggle('hidden',tab!=='myJobs');
-
-    if(tab==='availableJobs')loadAvailable();
-    if(tab==='myJobs')loadArtisanJobs();
-  }
-
-  $('requestForm').addEventListener('submit',async event=>{
-    event.preventDefault();
-
-    try{
-      const {error}=await client.from('requests').insert({
-        client_id:currentUser.id,
-        category:$('category').value,
-        description:$('description').value.trim(),
-        address:$('address').value.trim(),
-        urgency:$('urgency').value,
-        status:'pending',
-        artisan_id:null
-      });
-
-      if(error)throw error;
-
-      $('requestForm').reset();
-      message('Votre demande a bien été envoyée.','success');
-      await loadClientRequests();
-    }catch(err){
-      message(err.message,'error');
-    }
-  });
-
-  async function loadClientRequests(){
-    if(!currentUser)return;
-
-    const box=$('clientRequests');
-    box.innerHTML='<p class="muted">Chargement…</p>';
-
-    try{
-      const {data:requests,error}=await client.from('requests')
-        .select('*')
-        .eq('client_id',currentUser.id)
-        .order('created_at',{ascending:false});
-
-      if(error)throw error;
-
-      if(!requests?.length){
-        box.innerHTML='<p class="muted">Vous n’avez pas encore envoyé de demande.</p>';
-        return;
-      }
-
-      const ids=requests.map(r=>r.id);
-
-      const {data:quotes,error:qErr}=await client.from('quotes')
-        .select('*')
-        .in('request_id',ids)
-        .order('created_at',{ascending:false});
-
-      if(qErr)throw qErr;
-
-      let interventions=[];
-
-      const {data:interventionData,error:iErr}=await client.from('interventions')
-        .select('*')
-        .in('request_id',ids);
-
-      if(!iErr)interventions=interventionData||[];
-
-      box.innerHTML=requests.map(r=>{
-        const qs=(quotes||[]).filter(q=>String(q.request_id)===String(r.id));
-        const iv=interventions.find(i=>String(i.request_id)===String(r.id));
-
-        return `<article class="card">
-          <div class="item-title">
-            <h3>${esc(r.category)}</h3>
-            <span class="status ${r.status==='completed'?'ok':r.status==='pending'?'wait':''}">${esc(r.status||'En attente')}</span>
-          </div>
-          <p class="small">${esc(r.description)}</p>
-          <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
-
-          ${qs.map(q=>`<div class="notice">
-            <b>Devis : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
-            <p class="small">${esc(q.details||'')}</p>
-            <span class="status">${esc(q.status||'proposé')}</span>
-            ${q.status==='pending'?`
-              <div class="actions">
-                <button class="primary" onclick="window.sosQuote(${q.id},'accepted')">Accepter le devis</button>
-                <button class="danger" onclick="window.sosQuote(${q.id},'refused')">Refuser</button>
-              </div>
-            `:''}
-          </div>`).join('')}
-
-          ${iv?`<p><span class="pill">Intervention : ${esc(iv.status||'à planifier')}</span></p>`:''}
-        </article>`;
-      }).join('');
-
-    }catch(err){
-      box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`;
-    }
-  }
-
+=
   window.sosQuote=async(id,status)=>{
     try{
       const {error}=await client.from('quotes')
@@ -775,18 +571,30 @@
     }
 
     try{
-      const {error}=await client.from('quotes').insert({
+      const {data:quote,error}=await client.from('quotes').insert({
         request_id:id,
         artisan_id:currentUser.id,
         amount,
         details,
         status:'pending'
-      });
+      }).select('id').single();
 
       if(error)throw error;
 
-      message('Devis envoyé au client.','success');
+      const {error:emailError}=await client.functions.invoke(
+        'send-quote-email',
+        {body:{quoteId:quote.id}}
+      );
+
+      if(emailError){
+        message('Devis enregistré, mais e-mail non envoyé : '+emailError.message,'error');
+        await loadArtisanJobs();
+        return;
+      }
+
+      message('Devis envoyé et notification e-mail déclenchée !','success');
       await loadArtisanJobs();
+
     }catch(err){
       message(err.message,'error');
     }
