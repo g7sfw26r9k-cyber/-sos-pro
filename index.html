@@ -389,8 +389,12 @@
     $('registerTab').className=mode==='register'?'primary':'secondary';
     $('registerFields').classList.toggle('hidden',mode!=='register');
     $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
+
     $('fullName').required=mode==='register';
-  }
+    $('department').required=mode==='register';
+    $('postalCode').required=mode==='register';
+    $('city').required=mode==='register';
+}
 
   $('role').addEventListener('change',()=>{
     $('artisanFields').classList.toggle('hidden',$('role').value!=='artisan');
