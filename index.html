@@ -578,11 +578,24 @@
 
   window.sosQuote=async(id,status)=>{
     try {
-      const {error}=await client.from('quotes').update({status}).eq('id',id);
+      const {error}=await client.rpc('respond_to_quote',{
+        p_quote_id:id,
+        p_status:status
+      });
+
       if(error) throw error;
-      message(status==='accepted'?'Devis accepté. L’artisan pourra organiser l’intervention.':'Devis refusé.','success');
+
+      message(
+        status==='accepted'
+          ?'Devis accepté. L’artisan pourra organiser l’intervention.'
+          :'Devis refusé.',
+        'success'
+      );
+
       await loadClientRequests();
-    } catch(err) { message(err.message||'Impossible de mettre à jour le devis.','error'); }
+    } catch(err) {
+      message(err.message||'Impossible de mettre à jour le devis.','error');
+    }
   };
 
   async function loadAvailable() {
