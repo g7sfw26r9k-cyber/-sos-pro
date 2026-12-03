@@ -401,7 +401,7 @@
     $('trade').required=$('role').value==='artisan';
   });
 
-  $('authForm').addEventListener('submit',async event=>{
+    $('authForm').addEventListener('submit',async event=>{
     event.preventDefault();
     if(busy) return;
     busy=true;
@@ -420,13 +420,33 @@
         const phone=$('phone').value.trim();
         const company=$('company').value.trim();
         const trade=$('trade').value;
+        const department=$('department').value;
+        const postalCode=$('postalCode').value.trim();
+        const city=$('city').value.trim();
+
         if(!fullName) throw new Error('Indiquez votre nom et prénom.');
+        if(!department) throw new Error('Choisissez votre département.');
+        if(!/^\d{5}$/.test(postalCode)) throw new Error('Indiquez un code postal valide à 5 chiffres.');
+        if(!city) throw new Error('Indiquez votre ville.');
         if(role==='artisan'&&!trade) throw new Error('Choisissez votre métier.');
 
         const {data,error}=await client.auth.signUp({
-          email,password,
-          options:{data:{full_name:fullName,role,phone,company,trade}}
+          email,
+          password,
+          options:{
+            data:{
+              full_name:fullName,
+              role,
+              phone,
+              company,
+              trade,
+              department,
+              postal_code:postalCode,
+              city
+            }
+          }
         });
+
         if(error) throw error;
         message(data.session?'Compte créé avec succès.':'Compte créé. Vérifiez votre boîte e-mail pour confirmer votre inscription.','success');
       }
