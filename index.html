@@ -579,7 +579,7 @@ if(!requests?.length) {
             <span class="status ${r.status==='completed'?'ok':r.status==='pending'?'wait':''}">${esc(r.status||'En attente')}</span>
           </div>
           <p class="small">${esc(r.description)}</p>
-          <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
+          <p class="muted small">${esc(addressMap.get(String(r.id))||'Adresse indisponible')} · ${date(r.created_at)}</p>
           ${qs.map(q=>`<div class="notice">
             <b>Devis : ${q.amount!=null?esc(q.amount)+' €':'Montant non précisé'}</b>
             <p class="small">${esc(q.details||'')}</p>
