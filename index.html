@@ -674,6 +674,16 @@ if(!requests?.length) {
       }
 
       const ids=requests.map(r=>r.id);
+            const {data:addresses,error:addressError}=await client
+        .from('request_addresses')
+        .select('request_id,address')
+        .in('request_id',ids);
+
+      if(addressError) throw addressError;
+
+      const addressMap=new Map(
+        (addresses||[]).map(a=>[String(a.request_id),a.address])
+      );
       const {data:quotes,error:qErr}=await client.from('quotes').select('*').in('request_id',ids);
       if(qErr) throw qErr;
 
