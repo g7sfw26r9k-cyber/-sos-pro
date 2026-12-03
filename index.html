@@ -505,24 +505,28 @@
     event.preventDefault();
     const submitButton=$('requestForm').querySelector('button[type="submit"]');
     if(busy) return;
-    busy=true; submitButton.disabled=true;
+    busy=true;
+    submitButton.disabled=true;
+
     try {
-      const {error}=await client.from('requests').insert({
-        client_id:currentUser.id,
-        category:$('category').value,
-        description:$('description').value.trim(),
-        address:$('address').value.trim(),
-        urgency:$('urgency').value,
-        status:'pending',
-        artisan_id:null
+      const {data,error}=await client.rpc('create_request',{
+        p_category:$('category').value,
+        p_description:$('description').value.trim(),
+        p_address:$('address').value.trim(),
+        p_urgency:$('urgency').value
       });
+
       if(error) throw error;
+
       $('requestForm').reset();
       message('Votre demande a bien été envoyée.','success');
       await loadClientRequests();
     } catch(err) {
       message(err.message||'Impossible d’envoyer la demande.','error');
-    } finally { busy=false; submitButton.disabled=false; }
+    } finally {
+      busy=false;
+      submitButton.disabled=false;
+    }
   });
 
   async function loadClientRequests() {
