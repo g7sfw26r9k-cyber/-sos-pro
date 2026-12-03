@@ -642,7 +642,7 @@ if(!requests?.length) {
             <span class="status wait">${esc(r.urgency||'Normal')}</span>
           </div>
           <p>${esc(r.description)}</p>
-          <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
+          <p class="muted small">Adresse communiquée après prise en charge · ${date(r.created_at)}</p>
           <button class="primary" type="button" onclick="window.sosClaim(${Number(r.id)})">Prendre en charge</button>
         </article>`).join('');
     } catch(err) {
