@@ -695,7 +695,7 @@ if(!requests?.length) {
             <span class="status">${esc(r.status||'En cours')}</span>
           </div>
           <p>${esc(r.description)}</p>
-          <p class="muted small">${esc(r.address)} · ${date(r.created_at)}</p>
+          <p class="muted small">${esc(addressMap.get(String(r.id))||'Adresse indisponible')} · ${date(r.created_at)}</p>
           <h4>Envoyer un devis</h4>
           <div class="field">
             <label for="amount-${esc(r.id)}">Montant en euros</label>
